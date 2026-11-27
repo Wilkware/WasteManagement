@@ -145,6 +145,7 @@ class Abfall_APP extends IPSModuleStrict
         $this->RegisterPropertyBoolean('settingsActivate', true);
         $this->RegisterPropertyBoolean('settingsVariables', false);
         $this->RegisterPropertyInteger('settingsScript', 0);
+        $this->RegisterPropertyInteger('settingsDataCheck', 0);
 
         // Attributes
         $this->RegisterAttributeString('io', serialize([]));
@@ -308,6 +309,8 @@ class Abfall_APP extends IPSModuleStrict
         $this->SetTimerInterval('LookAheadTimer', 0);
         // Support for Tile Visu (v7.x)
         $this->MaintainVariable('Widget', $this->Translate('Pickup'), VARIABLETYPE_STRING, ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT], 0, $tilevisu && $htmlbox);
+        // Data check (optional warning variable)
+        $this->MaintainDataWarning();
 
         // Set status
         $io = unserialize($this->ReadAttributeString('io'));
@@ -476,23 +479,27 @@ class Abfall_APP extends IPSModuleStrict
         $io = unserialize($this->ReadAttributeString('io'));
         $this->LogDebug(__FUNCTION__, $io);
 
-        // Fresh session like the official app: new client registered via config.xml/login
-        $io['client'] = $this->GenerateClientID();
-        $io['cookies'] = [];
-        $session = $io;
-        if (!$this->InitConnection($session)) {
-            $this->LogDebug(__FUNCTION__, 'Init connection failed!');
-            $this->LogMessage('Could not retrieve collection dates from service (see debug for details)!', KL_ERROR);
-            $this->SetServiceError(self::STATUS_SERVICE_ERROR);
-            return;
-        }
-        // InitConnection overwrites the selection with the login defaults, keep only the session cookies
-        $io['cookies'] = $session['cookies'];
+        // Keep the client registered during setup, a new client per update only gets placeholder data
         if (!$this->Validate($io)) {
-            $this->LogDebug(__FUNCTION__, 'Validation failed!');
-            $this->LogMessage('Could not retrieve collection dates from service (see debug for details)!', KL_ERROR);
-            $this->SetServiceError(self::STATUS_SERVICE_ERROR);
-            return;
+            $this->LogDebug(__FUNCTION__, 'Validation failed, renewing session for the registered client!');
+            $session = $io;
+            $session['cookies'] = [];
+            if (!$this->InitConnection($session)) {
+                $this->LogDebug(__FUNCTION__, 'Init connection failed!');
+                $this->LogMessage('Could not retrieve collection dates from service (see debug for details)!', KL_ERROR);
+                $this->SetServiceError(self::STATUS_SERVICE_ERROR);
+                return;
+            }
+            // InitConnection overwrites the selection with the login defaults, keep only the session cookies
+            $io['cookies'] = $session['cookies'];
+            if (!$this->Validate($io)) {
+                $this->LogDebug(__FUNCTION__, 'Validation failed!');
+                $this->LogMessage('Could not retrieve collection dates from service (see debug for details)!', KL_ERROR);
+                $this->SetServiceError(self::STATUS_SERVICE_ERROR);
+                return;
+            }
+            // Persist the renewed session for the next updates
+            $this->WriteAttributeString('io', serialize($io));
         }
         $collection = $this->GetCollectionDates($io);
         //$this->LogDebug(__FUNCTION__, $collection);
@@ -550,6 +557,9 @@ class Abfall_APP extends IPSModuleStrict
         foreach ($waste as $key => $var) {
             $this->SetValueString((string) $var['ident'], $var['date']);
         }
+
+        // check data (warning variable & log)
+        $this->CheckWasteData($waste);
 
         // build tile widget
         $btw = $this->ReadPropertyBoolean('settingsTileVisu');
@@ -1760,9 +1770,6 @@ class Abfall_APP extends IPSModuleStrict
         $ending = 'version.xml';
         if ($this->ServiceRequest($io, $ending, self::SERVICE_BASE, ['client' => $io['client'], 'app_id' => $io['app_id']]) === false) {
             $this->LogDebug(__FUNCTION__, "WARNING: Request to $ending failed!");
-        }
-        if ($this->ServiceRequest($io, $ending, self::SERVICE_BASE, ['client' => $io['client'], 'app_id' => $io['app_id']], ['renew' => 1]) === false) {
-            $this->LogDebug(__FUNCTION__, "WARNING: Request to $ending (renew) failed!");
         }
 
         // Target url endpoint

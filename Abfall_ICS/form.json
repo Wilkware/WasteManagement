@@ -132,12 +132,46 @@
                     "visible": false
                 },
                 {
+                    "type": "List",
+                    "name": "clientFILTER",
+                    "caption": "Filter for the event names (optional):",
+                    "add": true,
+                    "delete": true,
+                    "changeOrder": true,
+                    "rowCount": 3,
+                    "columns": [
+                        {
+                            "name": "Search",
+                            "caption": "Search (regular expression):",
+                            "width": "auto",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "name": "Replace",
+                            "caption": "Replace with:",
+                            "width": "250px",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "HINT: The rules are applied in order to the event names before the analysis, e.g. ' am \\d{2}\\.\\d{2}\\.\\d{4}$' removes a trailing date. After changing the filter, the calendar must be analysed again!",
+                    "italic": true
+                },
+                {
                     "type": "RowLayout",
                     "items": [
                         {
                             "type": "Button",
                             "caption": "Analyse",
-                            "onClick": "IPS_RequestAction($id,'OnChangeImport',serialize(['c'=>$clientID, 't'=>$clientTYPE, 'l'=>$clientURL, 'f'=>$clientFILE]));"
+                            "onClick": "$s = []; foreach ($clientFILTER as $r) { $s[] = ['Search' => $r['Search'], 'Replace' => $r['Replace']]; } IPS_RequestAction($id,'OnChangeImport',serialize(['c'=>$clientID, 't'=>$clientTYPE, 'l'=>$clientURL, 'f'=>$clientFILE, 's'=>$s]));"
                         },
                         {
                             "type": "Label",
@@ -459,6 +493,26 @@
                     "type": "CheckBox",
                     "name": "settingsVariables",
                     "caption": "Create variables for non-selected disposals?"
+                },
+                {
+                    "type": "Select",
+                    "name": "settingsDataCheck",
+                    "caption": "Data check (warning variable):",
+                    "width": "450px",
+                    "options": [
+                        {
+                            "caption": "Off",
+                            "value": 0
+                        },
+                        {
+                            "caption": "No dates at all",
+                            "value": 1
+                        },
+                        {
+                            "caption": "At least one waste type without date",
+                            "value": 2
+                        }
+                    ]
                 },
                 {
                     "type": "SelectScript",

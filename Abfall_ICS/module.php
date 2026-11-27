@@ -63,6 +63,9 @@ class Abfall_ICS extends IPSModuleStrict
     /** @var string IO fractions */
     private const IO_FRACTIONS = 'fract';
 
+    /** @var string IO summary filter (rules used for the analysis) */
+    private const IO_FILTER = 'filter';
+
     // -------------------------------------------------------------------------
     // Status Codes
     // -------------------------------------------------------------------------
@@ -94,6 +97,7 @@ class Abfall_ICS extends IPSModuleStrict
         $this->RegisterPropertyInteger('clientTYPE', self::IMPORT_LINK);
         $this->RegisterPropertyString('clientURL', ''); // => clientLINK !!!
         $this->RegisterPropertyString('clientFILE', '');
+        $this->RegisterPropertyString('clientFILTER', '[]');
         for ($i = 1; $i <= self::$FRACTIONS; $i++) {
             $this->RegisterPropertyBoolean('fractionID' . $i, false);
         }
@@ -117,6 +121,7 @@ class Abfall_ICS extends IPSModuleStrict
         $this->RegisterPropertyBoolean('settingsActivate', true);
         $this->RegisterPropertyBoolean('settingsVariables', false);
         $this->RegisterPropertyInteger('settingsScript', 0);
+        $this->RegisterPropertyInteger('settingsDataCheck', 0);
 
         // Register daily update timer
         $this->RegisterTimer('UpdateTimer', 0, 'WMICS_Update(' . $this->InstanceID . ');');
@@ -299,6 +304,8 @@ class Abfall_ICS extends IPSModuleStrict
         }
         // Support for Tile Visu (v7.x)
         $this->MaintainVariable('Widget', $this->Translate('Pickup'), VARIABLETYPE_STRING, ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT], 0, $tilevisu && $htmlbox);
+        // Data check (optional warning variable)
+        $this->MaintainDataWarning();
         // All okay
         if ($status == 102) {
             // Update visualization
@@ -480,7 +487,7 @@ class Abfall_ICS extends IPSModuleStrict
             // convert YYYYMMDD into DD.MM.YYYY
             $day = substr($event->dtstart, 6, 2) . '.' . substr($event->dtstart, 4, 2) . '.' . substr($event->dtstart, 0, 4);
             // Update fraction
-            $name = $event->summary;
+            $name = $this->FilterSummary($event->summary, $io[self::IO_FILTER] ?? []);
             if (isset($waste[$name]) && $waste[$name]['date'] == '') {
                 $waste[$name]['date'] = $day;
                 $this->LogDebug(__FUNCTION__, 'Fraction date: ' . $name . ' = ' . $day);
@@ -491,6 +498,9 @@ class Abfall_ICS extends IPSModuleStrict
         foreach ($waste as $key => $var) {
             $this->SetValueString((string) $var['ident'], $var['date']);
         }
+
+        // check data (warning variable & log)
+        $this->CheckWasteData($waste);
 
         // build tile widget
         $btw = $this->ReadPropertyBoolean('settingsTileVisu');
@@ -594,6 +604,19 @@ class Abfall_ICS extends IPSModuleStrict
         $data = unserialize($value);
         // Reset IO data
         $io = $this->PrepareIO($data['c'], $data['t']);
+        // Summary filter (unsaved values of the form)
+        $filter = [];
+        foreach ($data['s'] ?? [] as $rule) {
+            if ($rule['Search'] == '') {
+                continue;
+            }
+            if (@preg_match($this->FilterPattern($rule['Search']), '') === false) {
+                $this->EchoMessage(sprintf($this->Translate('Invalid filter expression: %s'), $rule['Search']));
+                return;
+            }
+            $filter[] = ['Search' => $rule['Search'], 'Replace' => $rule['Replace']];
+        }
+        $io[self::IO_FILTER] = $filter;
         // ICS data
         try {
             $ical = new ICal(false, [
@@ -629,9 +652,10 @@ class Abfall_ICS extends IPSModuleStrict
             //$this->LogDebug(__FUNCTION__, 'Event: ' . $event->summary . ' = ' . $event->dtstart);
             //$this->LogDebug(__FUNCTION__, 'Ident: ' . $this->CreateIdent($event->summary));
             //echo $event->printData('%s: %s'.PHP_EOL);
-            $ident = $this->GetVariableIdent($this->CreateIdent($event->summary));
+            $summary = $this->FilterSummary($event->summary, $filter);
+            $ident = $this->GetVariableIdent($this->CreateIdent($summary));
             if (!isset($names[$ident])) {
-                $names[$ident] = $event->summary;
+                $names[$ident] = $summary;
             }
         }
 
@@ -736,8 +760,42 @@ class Abfall_ICS extends IPSModuleStrict
         $io[self::IO_CLIENT] = $client;
         $io[self::IO_TYPE] = $type;
         $io[self::IO_FRACTIONS] = [];
+        $io[self::IO_FILTER] = [];
         // data2array
         return $io;
+    }
+
+    /**
+     * Apply the filter rules (search/replace) to the summary of an event
+     *
+     * @param string $summary Summary of the event
+     * @param array<int,array<string,string>> $filter Filter rules
+     *
+     * @return string Filtered summary
+     */
+    protected function FilterSummary(string $summary, array $filter): string
+    {
+        foreach ($filter as $rule) {
+            $result = @preg_replace($this->FilterPattern($rule['Search']), $rule['Replace'], $summary);
+            if ($result === null) {
+                $this->LogDebug(__FUNCTION__, 'Invalid filter expression: ' . $rule['Search']);
+                continue;
+            }
+            $summary = $result;
+        }
+        return trim($summary);
+    }
+
+    /**
+     * Build a complete regular expression from a user defined search term
+     *
+     * @param string $search Search term (regular expression without delimiters)
+     *
+     * @return string Regular expression
+     */
+    protected function FilterPattern(string $search): string
+    {
+        return '~' . str_replace('~', '\~', $search) . '~u';
     }
 
     /**

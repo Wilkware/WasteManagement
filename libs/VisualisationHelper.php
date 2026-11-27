@@ -80,11 +80,10 @@ trait VisualisationHelper
                 }
             }
         }
-        // (*) Security Check
+        // (*) Security Check (logging is done by CheckWasteData)
         $empty = empty($table);
         if ($empty) {
             $table[] = ['name' => 'No DATA!', 'type' => 'red', 'date' => date('d.m.Y'), 'days' => 0];
-            $this->LogMessage('SECURITY CHECK: NO DATA!!!', KL_WARNING);
         }
         // (*) sort waste by date
         usort($table, function ($a, $b)

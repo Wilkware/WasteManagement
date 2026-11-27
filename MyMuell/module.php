@@ -97,6 +97,7 @@ class MyMuell extends IPSModuleStrict
         $this->RegisterPropertyBoolean('settingsActivate', true);
         $this->RegisterPropertyBoolean('settingsVariables', false);
         $this->RegisterPropertyInteger('settingsScript', 0);
+        $this->RegisterPropertyInteger('settingsDataCheck', 0);
 
         // Register daily update timer
         $this->RegisterTimer('UpdateTimer', 0, 'MYMDE_Update(' . $this->InstanceID . ');');
@@ -263,6 +264,8 @@ class MyMuell extends IPSModuleStrict
         $this->SetTimerInterval('LookAheadTimer', 0);
         // Support for Tile Visu (v7.x)
         $this->MaintainVariable('Widget', $this->Translate('Pickup'), VARIABLETYPE_STRING, ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT], 0, $tilevisu && $htmlbox);
+        // Data check (optional warning variable)
+        $this->MaintainDataWarning();
         // Set status
         if ($dId == 'null') {
             $status = 201;
@@ -430,12 +433,21 @@ class MyMuell extends IPSModuleStrict
             return;
         }
         $this->SetStatus(102);
+        // selected waste types without a future date (clears the old date)
+        foreach ($io[self::IO_NAMES] as $ident => $name) {
+            if (!isset($waste[$ident])) {
+                $waste[$ident] = ['ident' => $ident, 'date' => '', 'title' => $name];
+            }
+        }
         $this->LogDebug(__FUNCTION__, $waste);
 
         // write data to variable
         foreach ($waste as $key => $var) {
             $this->SetValueString((string) $key, $var['date']);
         }
+
+        // check data (warning variable & log)
+        $this->CheckWasteData($waste);
 
         // build tile widget
         $btw = $this->ReadPropertyBoolean('settingsTileVisu');

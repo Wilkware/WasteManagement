@@ -147,6 +147,7 @@ class MuellMax extends IPSModuleStrict
         $this->RegisterPropertyBoolean('settingsActivate', true);
         $this->RegisterPropertyBoolean('settingsVariables', false);
         $this->RegisterPropertyInteger('settingsScript', 0);
+        $this->RegisterPropertyInteger('settingsDataCheck', 0);
 
         // Attributes for dynamic configuration forms (> v3.0)
         $this->RegisterAttributeString('io', serialize($this->PrepareIO()));
@@ -482,6 +483,8 @@ class MuellMax extends IPSModuleStrict
         $this->SetTimerInterval('LookAheadTimer', 0);
         // Support for Tile Visu (v7.x)
         $this->MaintainVariable('Widget', $this->Translate('Pickup'), VARIABLETYPE_STRING, ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT], 0, $tilevisu && $htmlbox);
+        // Data check (optional warning variable)
+        $this->MaintainDataWarning();
         // Set status
         if ($dId == 'null') {
             $status = 201;
@@ -762,6 +765,9 @@ class MuellMax extends IPSModuleStrict
         foreach ($waste as $key => $var) {
             $this->SetValueString((string) $var['ident'], $var['date']);
         }
+
+        // check data (warning variable & log)
+        $this->CheckWasteData($waste);
 
         // build tile widget
         $btw = $this->ReadPropertyBoolean('settingsTileVisu');

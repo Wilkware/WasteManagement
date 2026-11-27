@@ -162,6 +162,7 @@ class Abfall_IO extends IPSModuleStrict
         $this->RegisterPropertyBoolean('settingsVariables', false);
         $this->RegisterPropertyBoolean('settingsStartsWith', false);
         $this->RegisterPropertyInteger('settingsScript', 0);
+        $this->RegisterPropertyInteger('settingsDataCheck', 0);
         $this->RegisterPropertyString('settingsFormat', 'ics');
 
         // Attributes for dynamic configuration forms (> v3.0)
@@ -507,6 +508,8 @@ class Abfall_IO extends IPSModuleStrict
 
         // Support for Tile Visu (v7.x)
         $this->MaintainVariable('Widget', $this->Translate('Pickup'), VARIABLETYPE_STRING, ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT], 0, $tilevisu && $htmlbox);
+        // Data check (optional warning variable)
+        $this->MaintainDataWarning();
 
         // Set status
         if ($cId == 'null') {
@@ -850,6 +853,9 @@ class Abfall_IO extends IPSModuleStrict
         foreach ($waste as $key => $var) {
             $this->SetValueString((string) $var['ident'], $var['date']);
         }
+
+        // check data (warning variable & log)
+        $this->CheckWasteData($waste);
 
         // build tile widget
         $btw = $this->ReadPropertyBoolean('settingsTileVisu');

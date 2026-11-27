@@ -482,6 +482,26 @@
                     ]
                 },
                 {
+                    "type": "Select",
+                    "name": "settingsDataCheck",
+                    "caption": "Data check (warning variable):",
+                    "width": "450px",
+                    "options": [
+                        {
+                            "caption": "Off",
+                            "value": 0
+                        },
+                        {
+                            "caption": "No dates at all",
+                            "value": 1
+                        },
+                        {
+                            "caption": "At least one waste type without date",
+                            "value": 2
+                        }
+                    ]
+                },
+                {
                     "type": "SelectScript",
                     "name": "settingsScript",
                     "caption": "Subsequent execution of a script:",

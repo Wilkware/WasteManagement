@@ -89,6 +89,7 @@ class Awido extends IPSModuleStrict
         $this->RegisterPropertyBoolean('createVariables', false);
         $this->RegisterPropertyBoolean('activateAWIDO', true);
         $this->RegisterPropertyInteger('settingsScript', 0);
+        $this->RegisterPropertyInteger('settingsDataCheck', 0);
 
         // Attributes for dynamic configuration forms (> v2.0)
         $this->RegisterAttributeString('cID', 'null');
@@ -294,6 +295,8 @@ class Awido extends IPSModuleStrict
         $this->SetTimerInterval('LookAheadTimer', 0);
         // Support for Tile Visu (v7.x)
         $this->MaintainVariable('Widget', $this->Translate('Pickup'), VARIABLETYPE_STRING, ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT], 0, $tilevisu && $htmlbox);
+        // Data check (optional warning variable)
+        $this->MaintainDataWarning();
         //$status = 102;
         if ($clientId == 'null') {
             $status = 201;
@@ -522,6 +525,9 @@ class Awido extends IPSModuleStrict
                 $this->SetValueString((string) $var['ident'], $var['date']);
             }
         }
+
+        // check data (warning variable & log)
+        $this->CheckWasteData(array_filter($waste, fn ($e) => !empty($e['exist'])));
 
         // build tile widget
         $btw = $this->ReadPropertyBoolean('settingsTileVisu');

@@ -91,7 +91,11 @@ Name                                                    | Beschreibung
 ------------------------------------------------------- | ---------------------------------
 Tägliche Aktualisierung aktivieren?                     | Status, ob das tägliche Update aktiv oder inaktiv ist
 Variablen für nicht ausgewählte Entsorgungen erstellen? | Status, ob für nicht genutzte Entsorgungen auch Variablen angelegt werden sollen, standardmäßig nein
+Datenprüfung (Warnvariable)                             | Optionale Warnvariable bei fehlenden Terminen: _Aus_ (Standard), _Keine Termine mehr vorhanden_ (alle ausgewählten Entsorgungsarten ohne Termin) oder _Mindestens eine Entsorgungsart ohne Termin_
 Skript                                                  | Skript, welches nach dem Update der Termine ausgeführt wird, z.B. für Sortierung usw.
+
+_HINWEIS:_ Liefert der Dienst für keine der ausgewählten Entsorgungsarten mehr einen Termin, wird unabhängig von der Datenprüfung eine Warnung ins Log geschrieben (`SECURITY CHECK: NO DATA!!!`).
+Mit der Warnvariable kann man darauf zusätzlich per Ereignis reagieren, z.B. mit einer Push-Nachricht.
 
 _HINWEIS:_ Dem Skript werden die Variablen __'TIMESTAMP'__ und __'DATA'__ mitgegeben. DATA beinhaltet JSON kodiert das Array der ausgewählten Abfuhrtermine. Der Feldindex(key) ist der interne Verarbeitungsname der Müllart. Über den Ident kann der Variablenname klar zugeordnet werden.
 
@@ -130,6 +134,7 @@ Ident                | Name                 | Typ     | Beschreibung
 -------------------- | -------------------- | ------- | ------------------------------
 _(dynamisch)_        | Entsorgungsart(en)   | String  | Abhängig vom Entsorgungsgebiet und dem angebotenen Service mehrere Variablen, z.B.: Restmüll, Biotonne usw. Der Ident entspricht der Kennung der Entsorgungsart beim Dienst.
 Widget               | Abholung             | String  | HTML-Darstellung der Entsorgungstermine für das alte Webfrontend (nur bei aktivierter Unterstützung für Tile Visu und HTMLBox)
+DataWarning          | Datenwarnung         | Boolean | Warnung bei fehlenden Terminen gemäß gewählter Regel (nur bei aktivierter Datenprüfung)
 
 ### 6. Darstellungen
 
@@ -139,6 +144,7 @@ Variable             | Darstellung   | Werte
 -------------------- | ------------- | ------------------------------
 Entsorgungsart(en)   | Wertanzeige   | Datum der nächsten Abholung (TT.MM.JJJJ), Icon Mülltonne
 Abholung             | Webinhalt     | HTML-Darstellung der Entsorgungstermine
+Datenwarnung         | Wertanzeige   | OK / Termine fehlen (rot)
 
 ### 7. Visualisierung
 
@@ -190,6 +196,11 @@ Die Funktion liefert keinerlei Rückgabewert.
 __Beispiel__: `ABPIO_FixWasteName(12345, 'Hausmüll', 'Hausmüll (2 wöchentlich)');`
 
 ### 9. Versionshistorie
+
+v5.4.20261127
+
+* _NEU_: Optionale Datenprüfung mit Warnvariable bei fehlenden Terminen (keine Termine mehr oder mindestens eine Entsorgungsart ohne Termin)
+* _FIX_: Warnung "SECURITY CHECK: NO DATA!!!" im Log auch ohne aktivierte Kachel-Visualisierung
 
 v5.3.20261030
 
