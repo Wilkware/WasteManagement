@@ -1335,11 +1335,16 @@ class Abfall_APP extends IPSModuleStrict
             }
             // Prepare JSON-like string
             $string = '[' . substr($onclick, $start + 1, $end - $start - $minus) . ']';
-            $string = str_replace(["'", "\t", "\r\n", "\n"], ['"', '', '', ''], $string);
+            $string = str_replace(["\t", "\r\n", "\n"], '', $string);
             // check JSON
-            $json = json_decode($string, true);
+            $json = json_decode(str_replace("'", '"', $string), true);
             if ($json === null) {
-                throw new Exception("Error during JSON parsing: '$string', onclick: '$onclick'");
+                // Fallback: values may contain double quotes (e.g. street 'Gewerbepark "Am Wald"'), escape them first
+                $json = json_decode(str_replace(['"', "'"], ['\"', '"'], $string), true);
+            }
+            if ($json === null) {
+                $this->LogMessage("Skipped entry, error during JSON parsing: '$string', onclick: '$onclick'", KL_WARNING);
+                continue;
             }
             // if hnr is activated, perform an additional search in the onclick string
             if ($hnr) {

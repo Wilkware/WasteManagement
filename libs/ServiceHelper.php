@@ -62,6 +62,15 @@ trait ServiceHelper
     /** @var int $RETRY Retry interval in seconds after a failed update */
     private static int $RETRY = 3600;
 
+    /** @var int $CHECK_OFF Data check disabled */
+    private static int $CHECK_OFF = 0;
+
+    /** @var int $CHECK_ALL Data warning if no waste type has a pickup date */
+    private static int $CHECK_ALL = 1;
+
+    /** @var int $CHECK_ANY Data warning if at least one waste type has no pickup date */
+    private static int $CHECK_ANY = 2;
+
     /**
      * Returns the supported service provider for the dropdown menu.
      *
@@ -147,6 +156,50 @@ trait ServiceHelper
         if ($this->ReadPropertyBoolean($activate)) {
             $this->SetTimerInterval('UpdateTimer', self::$RETRY * 1000);
             $this->LogDebug(__FUNCTION__, 'Retry update in ' . self::$RETRY . ' seconds');
+        }
+    }
+
+    /**
+     * Creates or deletes the data warning variable depending on the data check rule.
+     *
+     * @return void
+     */
+    protected function MaintainDataWarning(): void
+    {
+        $rule = $this->ReadPropertyInteger('settingsDataCheck');
+        $this->MaintainVariable('DataWarning', $this->Translate('Data warning'), VARIABLETYPE_BOOLEAN, [
+            'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+            'OPTIONS'      => json_encode([
+                ['Value' => false, 'Caption' => $this->Translate('OK'), 'IconActive' => true, 'IconValue' => 'circle-check', 'ColorActive' => false, 'ColorValue' => -1],
+                ['Value' => true, 'Caption' => $this->Translate('Dates missing'), 'IconActive' => true, 'IconValue' => 'triangle-exclamation', 'ColorActive' => true, 'ColorValue' => 16711680],
+            ]),
+        ], 100, $rule != self::$CHECK_OFF);
+    }
+
+    /**
+     * Checks the pickup dates of the selected waste types and sets the data warning variable (if activated).
+     * If no waste type has a pickup date at all, a warning is always written to the log.
+     *
+     * @param array<string,array{ident:string,date:string}> $waste Selected waste types with the next pickup date ('' = no date).
+     *
+     * @return void
+     */
+    protected function CheckWasteData(array $waste): void
+    {
+        $missing = array_keys(array_filter($waste, fn (array $e): bool => $e['date'] == ''));
+        $none = (count($missing) == count($waste));
+        $this->LogDebug(__FUNCTION__, 'Waste types without date: ' . count($missing) . '/' . count($waste) . ' ' . implode(', ', $missing));
+        if ($none) {
+            $this->LogMessage('SECURITY CHECK: NO DATA!!!', KL_WARNING);
+        }
+        $rule = $this->ReadPropertyInteger('settingsDataCheck');
+        if ($rule == self::$CHECK_OFF) {
+            return;
+        }
+        $warning = ($rule == self::$CHECK_ALL) ? $none : !empty($missing);
+        // the variable may not exist yet (rule changed, but ApplyChanges not yet called)
+        if (IPS_VariableExists(@$this->GetIDForIdent('DataWarning'))) {
+            $this->SetValue('DataWarning', $warning);
         }
     }
 
