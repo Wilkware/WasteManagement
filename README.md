@@ -26,6 +26,9 @@ Folgende Module beinhaltet diese Bibliothek:
 - __AbfallNavi__ ([Dokumentation](AbfallNavi))  
     Der digitale Abfallkalender der regio IT für die Abfallentsorgung.
 
+- __Awista__ ([Dokumentation](Awista))  
+    Der Abfallkalender der AWISTA Kommunal für Düsseldorf.
+
 - __Awido__ ([Dokumentation](Awido))  
     Der AWIDO (Alle wichtigen Daten online) - Service.
 
