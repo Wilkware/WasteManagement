@@ -33,6 +33,7 @@ trait ServiceHelper
         'wmics' => [6, '{9E99E213-F884-FC95-A8ED-4F3FCC368E70}', 'Abfall.ICS', 'asmium.de', 'Read out waste data via ICS calendar file.'],
         'apapp' => [7, '{E3371D9B-9206-9584-4ACE-03AB9DB9C346}', 'Abfall.APP', 'abfallplus.de', 'Abfall+ is the solution to the challenges of waste management.'],
         'sec27' => [8, '{7A9CE295-F3E3-4299-9A2D-8DFE75EB085D}', 'sector27', 'sector27.de', 'The digital waste calendar from sector27.'],
+        'awist' => [9, '{7D564BD6-2314-45AD-A306-59F1971947E2}', 'AWISTA Kommunal', 'awista-kommunal.de', 'The waste calendar of AWISTA Kommunal for Düsseldorf.'],
     ];
 
     /** @var array<string,array<string,string>> $COUNTRIES Supported Countries per Service */
@@ -45,6 +46,7 @@ trait ServiceHelper
         'wmics' => ['de' => 'Germany', 'at' => 'Austria', 'ch' => 'Switzerland'],
         'apapp' => ['de' => 'Germany', 'at' => 'Austria'],
         'sec27' => ['de' => 'Germany'],
+        'awist' => ['de' => 'Germany'],
     ];
 
     /** @var string $CLIENTS API URL for Client IDs */

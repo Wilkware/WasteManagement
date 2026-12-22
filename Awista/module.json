@@ -1,0 +1,15 @@
+{
+    "id": "{7D564BD6-2314-45AD-A306-59F1971947E2}",
+    "name": "Awista",
+    "url": "https://wilkware.de/module/abfallwirtschaft/",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "Waste management (AWISTA Kommunal)",
+        "Waste disposal calendar (AWISTA Kommunal)"
+    ],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "AWIST"
+}
