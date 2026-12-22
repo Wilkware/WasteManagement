@@ -67,7 +67,7 @@
                         {
                             "type": "Select",
                             "name": "clientID",
-                            "caption": "Disposal area: (predefined)",
+                            "caption": "Disposal area (predefined):",
                             "width": "450px",
                             "onChange": "IPS_RequestAction($id,'OnChangeClient',$clientID);",
                             "options": [

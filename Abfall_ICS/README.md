@@ -3,7 +3,7 @@
 [![Home](https://img.shields.io/badge/Home-wilkware.de-0b1830.svg?style=flat-square)](https://wilkware.de/module/abfallwirtschaft/wmics/)
 [![Version](https://img.shields.io/badge/Symcon-PHP--Modul-red.svg?style=flat-square)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 [![Product](https://img.shields.io/badge/Symcon%20Version-8.1-blue.svg?style=flat-square)](https://www.symcon.de/produkt/)
-[![Version](https://img.shields.io/badge/Modul%20Version-5.5.20261217-orange.svg?style=flat-square)](https://github.com/Wilkware/WasteManagement)
+[![Version](https://img.shields.io/badge/Modul%20Version-5.6.20261222-orange.svg?style=flat-square)](https://github.com/Wilkware/WasteManagement)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg?style=flat-square)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![Actions](https://img.shields.io/github/actions/workflow/status/wilkware/WasteManagement/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/Wilkware/WasteManagement/actions)
 
@@ -66,7 +66,7 @@ WEITER                           | Öffnet im neuen Browser-Fenster die selektie
 Daten importieren                | Auswahl via File oder Link (URL)
 Datei auswählen                  | Auswahl einer Kalender-Datei (ICS) aus dem File-System
 Download-URL (iCal-Datei)        | Link zum Herunterladen der Kalender-Datei (ICS), auch `webcal://`
-Filter für die Terminbezeichnungen | Optionale Regeln (Suchen/Ersetzen), mit denen die Terminbezeichnungen vor der Analyse bereinigt werden
+Filter für die Terminbezeichnungen (optional) | Optionale Regeln (Suchen/Ersetzen), mit denen die Terminbezeichnungen vor der Analyse bereinigt werden
 ANALYSIEREN                      | Analysiert die in der Kalenderdatei enthaltenen Entsorgungsarten
 Entsorgungen                     | Entsorgungsarten, d.h. was wird im Gebiet an Entsorgung angeboten
 
@@ -103,7 +103,7 @@ Name                                                    | Beschreibung
 Tägliche Aktualisierung aktivieren?                     | Status, ob das tägliche Update aktiv oder inaktiv ist
 Variablen für nicht ausgewählte Entsorgungen erstellen? | Status, ob für nicht genutzte Entsorgungen auch Variablen angelegt werden sollen, standardmäßig nein
 Datenprüfung (Warnvariable)                             | Optionale Warnvariable bei fehlenden Terminen: _Aus_ (Standard), _Keine Termine mehr vorhanden_ (alle ausgewählten Entsorgungsarten ohne Termin) oder _Mindestens eine Entsorgungsart ohne Termin_
-Skript                                                  | Skript, welches nach dem Update der Termine ausgeführt wird, z.B. für Sortierung usw.
+Anschließendes Ausführen eines Skriptes                 | Skript, welches nach dem Update der Termine ausgeführt wird, z.B. für Sortierung usw.
 
 _HINWEIS:_ Liefert der Dienst für keine der ausgewählten Entsorgungsarten mehr einen Termin, wird unabhängig von der Datenprüfung eine Warnung ins Log geschrieben (`SECURITY CHECK: NO DATA!!!`).
 Mit der Warnvariable kann man darauf zusätzlich per Ereignis reagieren, z.B. mit einer Push-Nachricht.
@@ -169,7 +169,7 @@ Tonnenfarbe nutzen | Akzentfarben definiert | Ergebnis
  Ja   | Nein | Heute und Morgen erhält die Tonnenfarbe, danach keine Hintergrundfarbe
  Ja   | Ja   | Heute und Morgen erhält die Tonnenfarbe, danach keine Hintergrundfarbe
  Nein | Nein | Keine individuellen Farben → transparent → Akzentfarbe des Themes für heute/morgen
- Nein | Ja   | Individuelle Akzentfarben werden für heute/morgen verwenden
+ Nein | Ja   | Individuelle Akzentfarben werden für heute/morgen verwendet
 
 #### Bedienung der Kachel:
 

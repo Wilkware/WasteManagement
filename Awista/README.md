@@ -1,9 +1,9 @@
 # ♻️ AWISTA Kommunal
 
-[![Home](https://img.shields.io/badge/Home-wilkware.de-0b1830.svg?style=flat-square)](https://wilkware.de/module/abfallwirtschaft/)
+[![Home](https://img.shields.io/badge/Home-wilkware.de-0b1830.svg?style=flat-square)](https://wilkware.de/module/abfallwirtschaft/awista/)
 [![Version](https://img.shields.io/badge/Symcon-PHP--Modul-red.svg?style=flat-square)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 [![Product](https://img.shields.io/badge/Symcon%20Version-8.1-blue.svg?style=flat-square)](https://www.symcon.de/produkt/)
-[![Version](https://img.shields.io/badge/Modul%20Version-5.5.20261217-orange.svg?style=flat-square)](https://github.com/Wilkware/WasteManagement)
+[![Version](https://img.shields.io/badge/Modul%20Version-5.6.20261222-orange.svg?style=flat-square)](https://github.com/Wilkware/WasteManagement)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg?style=flat-square)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![Actions](https://img.shields.io/github/actions/workflow/status/wilkware/WasteManagement/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/Wilkware/WasteManagement/actions)
 
@@ -61,7 +61,7 @@ Einstellungsbereich:
 Name                    | Beschreibung
 ----------------------- | ----------------------------------
 Anbieter                | 'AWISTA Kommunal (awista-kommunal.de)'
-Land                    | Landesauswahl (nur DE)
+Land                    | Landesauswahl (derzeit nur DE)
 
 > ♻️ Abfallwirtschaft ...
 
@@ -76,7 +76,7 @@ Entsorgungen            | Entsorgungsarten Restmülltonne, Biotonne, Papiertonne
 Name                                                    | Beschreibung
 ------------------------------------------------------- | ---------------------------------
 Unterstützung für Tile Visu aktivieren?                 | Aktivierung der Darstellung für Kachel-Visualisierung
-Abfallgruppen                                           | Farbliche Zuordnung der Abfallarten (die Wertstofftonne ist standardmäßig der gelben Tonne zugeordnet)
+Abfallgruppen                                           | Farbliche Zuordnung der Abfallarten
 Akzentfarbe (Heute)                                     | Highlighting (Kachel-Hintergrund) der heutigen Abholung
 Akzentfarbe (Morgen)                                    | Highlighting (Kachel-Hintergrund) der morgigen Abholung
 Farbtransparenz (Kleine Kachel)                         | Transparenz (100% Vollfarbe) für Tonnen- bzw. Akzentfarbe(n) 
@@ -86,6 +86,8 @@ Unterstützung für das alte Webfrontend (HTMLBox) aktivieren?   | Weiterhin die
 Vorrausschauende Anzeige für Folgetage aktivieren?      | Aktivierung, ob zu einer bestimmten Zeit die Anzeige umschalten soll auf Folgetermine
 Zeitpunkt                                               | Uhrzeit, wo die Umschaltung erfolgen soll
 
+_HINWEIS:_ Die Wertstofftonne der AWISTA ist in den Abfallgruppen standardmäßig der gelben Tonne zugeordnet.
+
 > ⚙️ Erweiterte Einstellungen ...
 
 Name                                                    | Beschreibung
@@ -93,7 +95,7 @@ Name                                                    | Beschreibung
 Tägliche Aktualisierung aktivieren?                     | Status, ob das tägliche Update aktiv oder inaktiv ist
 Variablen für nicht ausgewählte Entsorgungen erstellen? | Status, ob für nicht genutzte Entsorgungen auch Variablen angelegt werden sollen, standardmäßig nein
 Datenprüfung (Warnvariable)                             | Optionale Warnvariable bei fehlenden Terminen: _Aus_ (Standard), _Keine Termine mehr vorhanden_ (alle ausgewählten Entsorgungsarten ohne Termin) oder _Mindestens eine Entsorgungsart ohne Termin_
-Skript                                                  | Skript, welches nach dem Update der Termine ausgeführt wird, z.B. für Sortierung usw.
+Anschließendes Ausführen eines Skriptes                 | Skript, welches nach dem Update der Termine ausgeführt wird, z.B. für Sortierung usw.
 
 _HINWEIS:_ Der Weihnachtsbaum wird nur einmal im Jahr abgeholt. Wer die Datenprüfung _Mindestens eine Entsorgungsart ohne Termin_ nutzt, sollte den Weihnachtsbaum nur in der Saison auswählen.
 
@@ -166,7 +168,20 @@ Datenwarnung         | Wertanzeige   | OK / Termine fehlen (rot)
 Man kann sowohl das gesamte Modul (HTML-SDK Support) als auch nur die Statusvariablen direkt in der Visualisierung verlinken.  
 Aber wie bei der Konfiguration beschrieben, muss man aufpassen wenn die Konfiguration geändert wird. Dann müssen gegebenenfalls die Links neu eingerichtet werden.
 
-Bedienung und Hintergrundfarben der Kachel entsprechen den anderen Modulen der Bibliothek (siehe z.B. [Sector27](../Sector27/README.md#user-content-7-visualisierung)).
+#### Hintergrundfarben-Logik (Kleine Kachel):
+
+Tonnenfarbe nutzen | Akzentfarben definiert | Ergebnis
+------|------|------------------------------------------------------------------
+ Ja   | Nein | Heute und Morgen erhält die Tonnenfarbe, danach keine Hintergrundfarbe
+ Ja   | Ja   | Heute und Morgen erhält die Tonnenfarbe, danach keine Hintergrundfarbe
+ Nein | Nein | Keine individuellen Farben → transparent → Akzentfarbe des Themes für heute/morgen
+ Nein | Ja   | Individuelle Akzentfarben werden für heute/morgen verwendet
+
+#### Bedienung der Kachel:
+
+* __Ansichten:__ Je nach Kachelgröße werden die Termine als Tonnen-Symbole (kleine Kachel), als kompakte Liste oder als große Ansicht mit Banner und Liste dargestellt. Über die Einstellung "Größte Ansicht (größere Kacheln)" kann man die Darstellung begrenzen, z.B. auch bei großen Kacheln nur die Tonnen-Symbole anzeigen.
+* __"Heute" antippen:__ Ist heute eine Abholung, erscheint unter den Tonnen-Symbolen die Schaltfläche "Heute". Antippen bzw. Anklicken schaltet die Anzeige sofort auf die nächste(n) Abholung(en) um, genau wie die automatische Vorausschau zur eingestellten Uhrzeit. Ein kurzes Aufhellen der Symbole bestätigt das Antippen. Nach der Umschaltung zeigt die Kachel wieder die Tage bis zur nächsten Abholung an.
+* __Abfallarten anzeigen:__ Mit der Maus über den Tonnen-Symbolen (Desktop) bzw. durch Gedrückthalten (Touch) werden die Namen der Abfallarten eingeblendet. Das ist hilfreich, wenn mehrere Tonnen am gleichen Tag gestapelt dargestellt werden.
 
 ### 8. Befehlsreferenz
 
@@ -190,9 +205,17 @@ __Beispiel__: `AWIST_Update(12345);`
 
 ### 9. Versionshistorie
 
-Unveröffentlicht
+v5.6.20261222
 
 * _NEU_: Initialversion
+
+## Danksagung
+
+Ich möchte mich für die Unterstützung bei der Entwicklung dieses Moduls bedanken bei ...
+
+* _@da8ter_ : für die Entwicklung des Moduls und die Anbindung an den Dienst der AWISTA Kommunal-App :-)
+
+Vielen Dank!
 
 ## Entwickler
 

@@ -26,11 +26,11 @@ Folgende Module beinhaltet diese Bibliothek:
 - __AbfallNavi__ ([Dokumentation](AbfallNavi))  
     Der digitale Abfallkalender der regio IT für die Abfallentsorgung.
 
-- __Awista__ ([Dokumentation](Awista))  
-    Der Abfallkalender der AWISTA Kommunal für Düsseldorf.
-
 - __Awido__ ([Dokumentation](Awido))  
     Der AWIDO (Alle wichtigen Daten online) - Service.
+
+- __Awista__ ([Dokumentation](Awista))  
+    Der Abfallkalender der AWISTA Kommunal für Düsseldorf.
 
 - __MuellMax__ ([Dokumentation](MuellMax))  
     Müllmax Abfallkalender – barrierefrei online und gedruckt.
@@ -45,6 +45,7 @@ __HINWEIS:__ Über diese [Suchseite](https://wilkware.de/apps/abfallwirtschaft-s
 
 ## Historie
 
+- 2026-12-22: Modul Awista (AWISTA Kommunal Düsseldorf)
 - 2026-10-30: Modul Sector27 (sector27 Müllkalender), Anpassung Abfall.APP an die geänderte Schnittstelle, Einstellung "Größte Ansicht" für Kacheln, Vereinheitlichung aller Module
 - 2026-08-31: Unterstützung von neuen Top-Level-Domains, Automatischer Cache Update für TileVisu
 - 2026-07-10: Kompatibilität v8.1 , Umstellung auf Strict-Modus, Support für Kachel-Visualisierung

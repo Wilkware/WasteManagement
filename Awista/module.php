@@ -431,14 +431,12 @@ class Awista extends IPSModuleStrict
         }
 
         // execute Script
-        $script = $this->ReadPropertyInteger('settingsScript');
-        if ($script != 0) {
-            if (IPS_ScriptExists($script)) {
-                $rs = IPS_RunScriptEx($script, ['TIMESTAMP' => time(), 'INSTANCE' => $this->InstanceID, 'DATA' => json_encode($waste)]);
-                $this->LogDebug(__FUNCTION__, 'Script Execute (Return Value): ' . $rs);
-            } else {
-                $this->LogDebug(__FUNCTION__, 'Update: Script #' . $script . ' does not exist!');
-            }
+        $scriptId = $this->ReadPropertyInteger('settingsScript');
+        if (IPS_ScriptExists($scriptId)) {
+            $rs = IPS_RunScriptEx($scriptId, ['TIMESTAMP' => time(), 'INSTANCE' => $this->InstanceID, 'DATA' => json_encode($waste)]);
+            $this->LogDebug(__FUNCTION__, 'Script Execute (Return Value): ' . $rs);
+        } else {
+            $this->LogDebug(__FUNCTION__, 'Update: Script #' . $scriptId . ' does not exist!');
         }
 
         // calculate next update interval

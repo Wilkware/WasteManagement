@@ -43,6 +43,7 @@
             "Create variables for non-selected disposals?": "Variablen für nicht ausgewählte Entsorgungen erstellen?",
             "Try to detect differences between configuration data and live data (experimental)": "Unterschiede zwischen Konfigurationsdaten und Live-Daten versuchen zu erkennen (experimentell)?",
             "Format in which the data is collected:": "Format, in welchem die Daten abgeholt werden:",
+            "iCalendar file (ICS)": "iCalendar-Datei (ICS)",
             "Comma Separated Values file (CSV)": "Trennzeichengetrennte Datei (CSV)",
             "Subsequent execution of a script:": "Anschließendes Ausführen eines Skriptes:",
             "Data check (warning variable):": "Datenprüfung (Warnvariable):",
