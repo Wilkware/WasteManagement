@@ -291,18 +291,13 @@ class AbfallNavi extends IPSModuleStrict
         if ($next) {
             // Fix or Dynamic
             if ($io[self::IO_ACTION] == self::ACTION_PLACE) {
-                if ($options != null) {
-                    // Always add the selection prompt
-                    array_unshift($options, $prompt);
-                    $this->ModifyFormElement($form['elements'], 'placeID', function (array &$element) use ($options): void
-                    {
-                        $element['options'] = $options;
-                        $element['visible'] = true;
-                    });
-                } else {
-                    $this->LogDebug(__FUNCTION__, 'Line: ' . __LINE__);
-                    $next = false;
-                }
+                // Always add the selection prompt
+                array_unshift($options, $prompt);
+                $this->ModifyFormElement($form['elements'], 'placeID', function (array &$element) use ($options): void
+                {
+                    $element['options'] = $options;
+                    $element['visible'] = true;
+                });
                 if ($pId != 'null') {
                     $json = unserialize($this->GetBuffer(self::SB_PLACE));
                     foreach ($json as $city) {
@@ -335,18 +330,13 @@ class AbfallNavi extends IPSModuleStrict
         if ($next) {
             // Fix or Dynamic
             if ($io[self::IO_ACTION] == self::ACTION_STREET) {
-                if ($options != null) {
-                    // Always add the selection prompt
-                    array_unshift($options, $prompt);
-                    $this->ModifyFormElement($form['elements'], 'streetID', function (array &$element) use ($options): void
-                    {
-                        $element['options'] = $options;
-                        $element['visible'] = true;
-                    });
-                } else {
-                    $this->LogDebug(__FUNCTION__, __LINE__);
-                    $next = false;
-                }
+                // Always add the selection prompt
+                array_unshift($options, $prompt);
+                $this->ModifyFormElement($form['elements'], 'streetID', function (array &$element) use ($options): void
+                {
+                    $element['options'] = $options;
+                    $element['visible'] = true;
+                });
                 if ($sId != 'null') {
                     $json = unserialize($this->GetBuffer(self::SB_STREET));
                     foreach ($json as $street) {
@@ -693,14 +683,12 @@ class AbfallNavi extends IPSModuleStrict
         }
 
         // execute Script
-        $script = $this->ReadPropertyInteger('settingsScript');
-        if ($script != 0) {
-            if (IPS_ScriptExists($script)) {
-                $rs = IPS_RunScriptEx($script, ['TIMESTAMP' => time(), 'INSTANCE' => $this->InstanceID, 'DATA' => json_encode($waste)]);
-                $this->LogDebug(__FUNCTION__, 'Script Execute (Return Value): ' . $rs);
-            } else {
-                $this->LogDebug(__FUNCTION__, 'Update: Script #' . $script . ' does not exist!');
-            }
+        $scriptId = $this->ReadPropertyInteger('settingsScript');
+        if (IPS_ScriptExists($scriptId)) {
+            $rs = IPS_RunScriptEx($scriptId, ['TIMESTAMP' => time(), 'INSTANCE' => $this->InstanceID, 'DATA' => json_encode($waste)]);
+            $this->LogDebug(__FUNCTION__, 'Script Execute (Return Value): ' . $rs);
+        } else {
+            $this->LogDebug(__FUNCTION__, 'Update: Script #' . $scriptId . ' does not exist!');
         }
 
         // calculate next update interval

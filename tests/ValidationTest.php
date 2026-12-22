@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
  * class ValidationTest
  */
@@ -18,8 +20,14 @@ class ValidationTest extends TestCaseSymconValidation
     }
 
     /**
-     * @dataProvider moduleProvider
+     * testValidateModule
+     *
+     * @param string $modDir Path of the module directory
+     *
+     * @return void
      */
+    // @phpstan-ignore attribute.notFound
+    #[DataProvider('moduleProvider')]
     public function testValidateModule(string $modDir): void
     {
         if (!is_dir($modDir)) {

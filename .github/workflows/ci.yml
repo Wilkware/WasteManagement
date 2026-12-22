@@ -16,7 +16,7 @@ jobs:
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: 8.3
+        php-version: 8.5
 
     - name: Setup Symcon Stubs (clone)
       run: git clone https://github.com/symcon/SymconStubs.git ../_ips-stubs
@@ -37,14 +37,31 @@ jobs:
 
     # ✅ PHPUnit Unit Tests
     - name: Download PHPUnit
-      run: wget -O phpunit.phar https://phar.phpunit.de/phpunit-10.phar
+      run: wget -O phpunit.phar https://phar.phpunit.de/phpunit-13.5.2.phar
 
     - name: Unit Tests
       run: php phpunit.phar tests --testdox -c tests/phpunit.xml
 
     # ✅ PHPStan Static Analysis
     - name: Download PHPStan
-      run: wget https://github.com/phpstan/phpstan/releases/download/2.2.8/phpstan.phar
+      run: wget https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar
 
     - name: Static Analysis
       run: php phpstan.phar analyse --configuration=phpstan.neon
+
+  # TEMPORARY until the next STABLE release: syntax check with PHP 8.3 (Symcon 8.1), not part of the template
+  compat:
+    name: "PHP 8.3 Syntax (Symcon 8.1)"
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: 8.3
+
+    - name: Lint
+      run: find . -name '*.php' -not -path './tests/*' -print0 | xargs -0 -n1 php -l

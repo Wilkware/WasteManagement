@@ -538,21 +538,19 @@ class Awido extends IPSModuleStrict
         }
 
         // execute Script
-        if ($scriptId != 0) {
-            if (IPS_ScriptExists($scriptId)) {
-                // Filter only exist waste idents
-                $data = array_map(
-                    fn ($e) => [
-                        'ident' => $e['ident'],
-                        'date'  => $e['date']
-                    ],
-                    array_filter($waste, fn ($e) => !empty($e['exist']))
-                );
-                $rs = IPS_RunScriptEx($scriptId, ['TIMESTAMP' => time(), 'INSTANCE' => $this->InstanceID, 'DATA' => json_encode($data)]);
-                $this->LogDebug(__FUNCTION__, 'Script Execute (Return Value): ' . $rs);
-            } else {
-                $this->LogDebug(__FUNCTION__, 'Update: Script #' . $scriptId . ' does not exist!');
-            }
+        if (IPS_ScriptExists($scriptId)) {
+            // Filter only exist waste idents
+            $data = array_map(
+                fn ($e) => [
+                    'ident' => $e['ident'],
+                    'date'  => $e['date']
+                ],
+                array_filter($waste, fn ($e) => !empty($e['exist']))
+            );
+            $rs = IPS_RunScriptEx($scriptId, ['TIMESTAMP' => time(), 'INSTANCE' => $this->InstanceID, 'DATA' => json_encode($data)]);
+            $this->LogDebug(__FUNCTION__, 'Script Execute (Return Value): ' . $rs);
+        } else {
+            $this->LogDebug(__FUNCTION__, 'Update: Script #' . $scriptId . ' does not exist!');
         }
 
         // calculate next update interval
